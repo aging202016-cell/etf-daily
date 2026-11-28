@@ -1,0 +1,56 @@
+name: Daily ETF charts
+
+on:
+  schedule:
+    # 22:30 UTC Mon–Fri = 06:30 Taipei Tue–Sat, after the US close (EST and EDT)
+    - cron: "30 22 * * 1-5"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/**"
+      - ".github/workflows/daily.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-charts
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install fonts and packages
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fonts-noto-cjk
+          pip install -q yfinance pandas numpy matplotlib pillow
+
+      - name: Build charts
+        env:
+          # manual runs and script changes always build; the daily schedule
+          # only builds when there is a new US trading session
+          FORCE: ${{ github.event_name != 'schedule' && '1' || '0' }}
+        run: python scripts/make_charts.py
+
+      - name: Commit and push
+        run: |
+          git config user.name "etf-daily bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A charts data line_body.json latest.json
+          if git diff --cached --quiet; then
+            echo "Nothing changed"
+          else
+            git commit -m "Charts $(TZ=Asia/Taipei date +%F)"
+            git pull --rebase origin main
+            git push origin main
+          fi

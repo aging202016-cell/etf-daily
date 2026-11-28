@@ -218,9 +218,8 @@ def ratio_cell(ax, a, b, title, note, data):
     chg = (d.iloc[-1] / d.iloc[-22] - 1) * 100 if len(d) > 22 else float("nan")
     ax.set_title(f"{title}", loc="left", fontsize=17, fontweight="bold", color=FG, pad=8)
     side = "" if np.isnan(s.iloc[-1]) else ("站上200日線" if d.iloc[-1] >= s.iloc[-1] else "跌破200日線")
-    ax.text(0.985, 0.965, f"{d.iloc[-1]:.4f}  近1月 {chg:+.1f}%\n{side}", transform=ax.transAxes,
-            ha="right", va="top", fontsize=12, color="#ff9de2" if side.startswith("站上") else "#9fd3ff",
-            bbox=dict(boxstyle="round,pad=0.25", facecolor="#000000aa", edgecolor="none"))
+    ax.text(1.0, 1.02, f"{side}  近1月 {chg:+.1f}%", transform=ax.transAxes,
+            ha="right", va="bottom", fontsize=12, color="#ff9de2" if side.startswith("站上") else "#9fd3ff")
     ax.text(0.012, 0.965, note, transform=ax.transAxes, ha="left", va="top", fontsize=12,
             color="white", bbox=dict(boxstyle="round,pad=0.25", facecolor="#333", edgecolor="none"))
 

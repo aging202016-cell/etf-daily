@@ -1,6 +1,12 @@
 {
  "date": "2026-11-28",
- "trade_date": "2026-11-27",
- "grid": "https://raw.githubusercontent.com/aging202016-cell/etf-daily/main/charts/ETF_grid_2026-11-28.jpg",
- "compare": "https://raw.githubusercontent.com/aging202016-cell/etf-daily/main/charts/ETF_compare_2026-11-28.jpg"
+ "data_date": "2026-11-27",
+ "images": [
+  "https://raw.githubusercontent.com/aging202016-cell/etf-daily/main/charts/2026-11-28_1_global.jpg",
+  "https://raw.githubusercontent.com/aging202016-cell/etf-daily/main/charts/2026-11-28_2_sectors.jpg",
+  "https://raw.githubusercontent.com/aging202016-cell/etf-daily/main/charts/2026-11-28_3_hedges.jpg",
+  "https://raw.githubusercontent.com/aging202016-cell/etf-daily/main/charts/2026-11-28_4_ratios.jpg"
+ ],
+ "stale": [],
+ "missing": []
 }

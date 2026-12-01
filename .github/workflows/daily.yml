@@ -71,9 +71,11 @@ jobs:
           # wait until 06:00 Taipei (22:00 UTC) if we are early
           NOW=$(date -u +%s); TARGET=$(date -u -d "$(TZ=Asia/Taipei date -d yesterday +%F) 22:00" +%s)
           if [ "$NOW" -lt "$TARGET" ]; then echo "Waiting $((TARGET-NOW))s until 06:00 Taipei"; sleep $((TARGET-NOW)); fi
-          SHA=$(git rev-parse HEAD)
-          URL="https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/${SHA}/line_body.json"
+          # raw.githubusercontent.com caches files for up to 5 minutes: make sure
+          # Make will read today's line_body.json, not yesterday's
+          CT=$(git log -1 --format=%ct -- line_body.json); NOW=$(date -u +%s)
+          if [ $((NOW-CT)) -lt 360 ]; then sleep $((360-(NOW-CT))); fi
           curl -fsS --retry 3 -X POST "$MAKE_WEBHOOK_URL" -H "Content-Type: application/json" \
-               -d "{\"date\":\"$TODAY\",\"url\":\"$URL\"}"
+               -d "{\"date\":\"$TODAY\"}"
           echo "$TODAY" > .pushed
           git add .pushed && git commit -m "Pushed $TODAY" && git pull --rebase origin main && git push origin main

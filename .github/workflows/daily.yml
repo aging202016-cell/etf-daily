@@ -2,14 +2,16 @@ name: Daily ETF charts
 
 on:
   schedule:
-    # 22:30 UTC Mon–Fri = 06:30 Taipei Tue–Sat, after the US close (EST and EDT)
+    # 21:30 UTC Mon–Fri = 05:30 Taipei Tue–Sat (after the US close in EST and EDT);
+    # 22:30 UTC is a backup run in case GitHub delays or skips the first one.
+    # Both are safe to run twice: the second run only commits if the data changed.
+    - cron: "30 21 * * 1-5"
     - cron: "30 22 * * 1-5"
   workflow_dispatch:
   push:
     branches: [main]
     paths:
       - "scripts/**"
-      - ".github/workflows/daily.yml"
 
 permissions:
   contents: write

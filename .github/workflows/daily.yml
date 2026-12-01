@@ -2,11 +2,11 @@ name: Daily ETF charts
 
 on:
   schedule:
-    # 21:30 UTC Mon–Fri = 05:30 Taipei Tue–Sat (after the US close in EST and EDT);
-    # 22:30 UTC is a backup run in case GitHub delays or skips the first one.
-    # Both are safe to run twice: the second run only commits if the data changed.
-    - cron: "30 21 * * 1-5"
-    - cron: "30 22 * * 1-5"
+    # 21:15 UTC Mon–Fri = 05:15 Taipei Tue–Sat (after the US close in EST and EDT);
+    # 21:45 UTC is a backup in case GitHub delays or skips the first run.
+    # The LINE push happens once per day, at 06:00 Taipei or as soon after as charts are ready.
+    - cron: "15 21 * * 1-5"
+    - cron: "45 21 * * 1-5"
   workflow_dispatch:
   push:
     branches: [main]
@@ -23,9 +23,11 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
 
       - uses: actions/setup-python@v5
         with:
@@ -56,3 +58,22 @@ jobs:
             git pull --rebase origin main
             git push origin main
           fi
+
+      - name: Trigger Make to push to LINE (06:00 Taipei, once per day)
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        env:
+          MAKE_WEBHOOK_URL: ${{ secrets.MAKE_WEBHOOK_URL }}
+        run: |
+          TODAY=$(TZ=Asia/Taipei date +%F)
+          if [ -z "$MAKE_WEBHOOK_URL" ]; then echo "MAKE_WEBHOOK_URL secret not set"; exit 0; fi
+          if ! grep -q "\"date\": \"$TODAY\"" latest.json; then echo "No charts for $TODAY (market closed?)"; exit 0; fi
+          if [ "$(cat .pushed 2>/dev/null)" = "$TODAY" ]; then echo "Already pushed today"; exit 0; fi
+          # wait until 06:00 Taipei (22:00 UTC) if we are early
+          NOW=$(date -u +%s); TARGET=$(date -u -d "$(TZ=Asia/Taipei date -d yesterday +%F) 22:00" +%s)
+          if [ "$NOW" -lt "$TARGET" ]; then echo "Waiting $((TARGET-NOW))s until 06:00 Taipei"; sleep $((TARGET-NOW)); fi
+          SHA=$(git rev-parse HEAD)
+          URL="https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/${SHA}/line_body.json"
+          curl -fsS --retry 3 -X POST "$MAKE_WEBHOOK_URL" -H "Content-Type: application/json" \
+               -d "{\"date\":\"$TODAY\",\"url\":\"$URL\"}"
+          echo "$TODAY" > .pushed
+          git add .pushed && git commit -m "Pushed $TODAY" && git pull --rebase origin main && git push origin main

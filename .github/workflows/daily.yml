@@ -77,23 +77,28 @@ jobs:
             git push origin main
           fi
 
-      - name: Trigger Make to push to LINE (06:00 Taipei, once per day)
+      - name: Push to LINE (06:00 Taipei, once per day)
         if: steps.done.outputs.skip != '1' && (github.event_name != 'push' || contains(github.event.head_commit.message, '[push-line]'))
         env:
+          LINE_CHANNEL_TOKEN: ${{ secrets.LINE_CHANNEL_TOKEN }}
           MAKE_WEBHOOK_URL: ${{ secrets.MAKE_WEBHOOK_URL }}
         run: |
           TODAY=$(TZ=Asia/Taipei date +%F)
-          if [ -z "$MAKE_WEBHOOK_URL" ]; then echo "MAKE_WEBHOOK_URL secret not set"; exit 0; fi
+          if [ -z "$LINE_CHANNEL_TOKEN" ] && [ -z "$MAKE_WEBHOOK_URL" ]; then echo "::warning::No LINE_CHANNEL_TOKEN secret set"; exit 0; fi
           if ! grep -q "\"date\": \"$TODAY\"" latest.json; then echo "No charts for $TODAY (market closed?)"; exit 0; fi
           if [ "$(cat .pushed 2>/dev/null)" = "$TODAY" ]; then echo "Already pushed today"; exit 0; fi
           # wait until 06:00 Taipei (22:00 UTC) if we are early
           NOW=$(date -u +%s); TARGET=$(date -u -d "$(TZ=Asia/Taipei date -d yesterday +%F) 22:00" +%s)
           if [ "$NOW" -lt "$TARGET" ]; then echo "Waiting $((TARGET-NOW))s until 06:00 Taipei"; sleep $((TARGET-NOW)); fi
-          # raw.githubusercontent.com caches files for up to 5 minutes: make sure
-          # Make will read today's line_body.json, not yesterday's
-          CT=$(git log -1 --format=%ct -- line_body.json); NOW=$(date -u +%s)
-          if [ $((NOW-CT)) -lt 360 ]; then sleep $((360-(NOW-CT))); fi
-          curl -fsS --retry 3 -X POST "$MAKE_WEBHOOK_URL" -H "Content-Type: application/json" \
-               -d "{\"date\":\"$TODAY\"}"
+          if [ -n "$LINE_CHANNEL_TOKEN" ]; then
+            TOKEN="${LINE_CHANNEL_TOKEN#Bearer }"; TOKEN="$(echo -n "$TOKEN" | tr -d '[:space:]')"
+            curl -fsS --retry 3 -X POST https://api.line.me/v2/bot/message/broadcast \
+                 -H "Content-Type: application/json" -H "Authorization: Bearer $TOKEN" \
+                 --data @line_body.json
+          else
+            CT=$(git log -1 --format=%ct -- line_body.json); NOW=$(date -u +%s)
+            if [ $((NOW-CT)) -lt 360 ]; then sleep $((360-(NOW-CT))); fi
+            curl -fsS --retry 3 -X POST "$MAKE_WEBHOOK_URL" -H "Content-Type: application/json" -d "{\"date\":\"$TODAY\"}"
+          fi
           echo "$TODAY" > .pushed
           git add .pushed && git commit -m "Pushed $TODAY" && git pull --rebase origin main && git push origin main

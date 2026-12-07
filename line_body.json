@@ -2,23 +2,23 @@
  "messages": [
   {
    "type": "image",
-   "originalContentUrl": "https://raw.githubusercontent.com/aging202016-cell/etf-daily/main/charts/2026-12-05_1_global.jpg",
-   "previewImageUrl": "https://raw.githubusercontent.com/aging202016-cell/etf-daily/main/charts/2026-12-05_1_global_preview.jpg"
+   "originalContentUrl": "https://raw.githubusercontent.com/aging202016-cell/etf-daily/main/charts/2026-12-08_1_global.jpg",
+   "previewImageUrl": "https://raw.githubusercontent.com/aging202016-cell/etf-daily/main/charts/2026-12-08_1_global_preview.jpg"
   },
   {
    "type": "image",
-   "originalContentUrl": "https://raw.githubusercontent.com/aging202016-cell/etf-daily/main/charts/2026-12-05_2_sectors.jpg",
-   "previewImageUrl": "https://raw.githubusercontent.com/aging202016-cell/etf-daily/main/charts/2026-12-05_2_sectors_preview.jpg"
+   "originalContentUrl": "https://raw.githubusercontent.com/aging202016-cell/etf-daily/main/charts/2026-12-08_2_sectors.jpg",
+   "previewImageUrl": "https://raw.githubusercontent.com/aging202016-cell/etf-daily/main/charts/2026-12-08_2_sectors_preview.jpg"
   },
   {
    "type": "image",
-   "originalContentUrl": "https://raw.githubusercontent.com/aging202016-cell/etf-daily/main/charts/2026-12-05_3_hedges.jpg",
-   "previewImageUrl": "https://raw.githubusercontent.com/aging202016-cell/etf-daily/main/charts/2026-12-05_3_hedges_preview.jpg"
+   "originalContentUrl": "https://raw.githubusercontent.com/aging202016-cell/etf-daily/main/charts/2026-12-08_3_hedges.jpg",
+   "previewImageUrl": "https://raw.githubusercontent.com/aging202016-cell/etf-daily/main/charts/2026-12-08_3_hedges_preview.jpg"
   },
   {
    "type": "image",
-   "originalContentUrl": "https://raw.githubusercontent.com/aging202016-cell/etf-daily/main/charts/2026-12-05_4_ratios.jpg",
-   "previewImageUrl": "https://raw.githubusercontent.com/aging202016-cell/etf-daily/main/charts/2026-12-05_4_ratios_preview.jpg"
+   "originalContentUrl": "https://raw.githubusercontent.com/aging202016-cell/etf-daily/main/charts/2026-12-08_4_ratios.jpg",
+   "previewImageUrl": "https://raw.githubusercontent.com/aging202016-cell/etf-daily/main/charts/2026-12-08_4_ratios_preview.jpg"
   }
  ]
 }

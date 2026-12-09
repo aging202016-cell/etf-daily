@@ -1,11 +1,11 @@
 {
- "date": "2026-12-09",
- "data_date": "2026-12-08",
+ "date": "2026-12-10",
+ "data_date": "2026-12-09",
  "images": [
-  "https://raw.githubusercontent.com/aging202016-cell/etf-daily/main/charts/2026-12-09_1_global.jpg",
-  "https://raw.githubusercontent.com/aging202016-cell/etf-daily/main/charts/2026-12-09_2_sectors.jpg",
-  "https://raw.githubusercontent.com/aging202016-cell/etf-daily/main/charts/2026-12-09_3_hedges.jpg",
-  "https://raw.githubusercontent.com/aging202016-cell/etf-daily/main/charts/2026-12-09_4_ratios.jpg"
+  "https://raw.githubusercontent.com/aging202016-cell/etf-daily/main/charts/2026-12-10_1_global.jpg",
+  "https://raw.githubusercontent.com/aging202016-cell/etf-daily/main/charts/2026-12-10_2_sectors.jpg",
+  "https://raw.githubusercontent.com/aging202016-cell/etf-daily/main/charts/2026-12-10_3_hedges.jpg",
+  "https://raw.githubusercontent.com/aging202016-cell/etf-daily/main/charts/2026-12-10_4_ratios.jpg"
  ],
  "stale": [],
  "missing": []

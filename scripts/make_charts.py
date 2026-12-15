@@ -191,8 +191,11 @@ def candle_cell(ax, df, ticker, name, stale=False, tag=None):
     head = f"{label}  {fmt(last)}  {pct:+.2f}%"
     ax.set_title(head, loc="left", fontsize=17, fontweight="bold", pad=8,
                  color=UP if pct >= 0 else DOWN)
-    ax.text(1.0, 1.02, pos.strip() + ("（舊資料）" if stale else ""), transform=ax.transAxes,
-            ha="right", va="bottom", fontsize=12, color="#ff9de2" if "站上" in pos else "#9fd3ff")
+    note = pos.strip() + ("（舊資料）" if stale else "")
+    if note:    # inside the panel, so it never collides with a long title
+        ax.text(0.012, 0.035, note, transform=ax.transAxes, ha="left", va="bottom", fontsize=13,
+                color="#ff9de2" if "站上" in pos else "#9fd3ff", zorder=5,
+                bbox=dict(boxstyle="round,pad=0.25", facecolor=PANEL, edgecolor="none", alpha=0.85))
     if tag:
         ax.text(0.012, 0.965, tag, transform=ax.transAxes, ha="left", va="top", fontsize=13,
                 color="white", fontweight="bold",
@@ -225,15 +228,16 @@ def ratio_cell(ax, a, b, title, note, data):
 
 
 def figure(n, ncols, title, data_date, cell_h=4.0, width=13.0):
+    # all images are landscape (about 16:9): more columns, fewer rows
     nrows = math.ceil(n / ncols)
     H = cell_h * nrows + 2.0
     fig = plt.figure(figsize=(width, H), facecolor=BG)
-    gs = fig.add_gridspec(nrows, ncols, left=0.03, right=0.93, top=1 - 1.9 / H,
+    gs = fig.add_gridspec(nrows, ncols, left=0.4 / width, right=1 - 0.9 / width, top=1 - 1.9 / H,
                           bottom=0.45 / H, hspace=0.42, wspace=0.16)
-    fig.text(0.03, 1 - 0.45 / H, title, fontsize=28, fontweight="bold", color="white", va="center")
-    fig.text(0.97, 1 - 0.45 / H, f"資料日期 {data_date}", fontsize=17, color="#bbb",
+    fig.text(0.4 / width, 1 - 0.45 / H, title, fontsize=28, fontweight="bold", color="white", va="center")
+    fig.text(1 - 0.4 / width, 1 - 0.45 / H, f"資料日期 {data_date}", fontsize=17, color="#bbb",
              va="center", ha="right")
-    fig.text(0.03, 1 - 1.0 / H, "紅漲綠跌 ‧ 黃線 SMA20 ‧ 棕線 SMA55 ‧ 紫線 SMA200",
+    fig.text(0.4 / width, 1 - 1.0 / H, "紅漲綠跌 ‧ 黃線 SMA20 ‧ 棕線 SMA55 ‧ 紫線 SMA200",
              fontsize=13, color="#999", va="center")
     axes = [fig.add_subplot(gs[i // ncols, i % ncols]) for i in range(nrows * ncols)]
     for ax in axes[n:]:
@@ -275,27 +279,27 @@ def main():
     os.makedirs(CHARTS, exist_ok=True)
 
     stems = []
-    fig, axes = figure(len(G1[1]), 2, G1[0], data_date)
+    fig, axes = figure(len(G1[1]), 4, G1[0], data_date, cell_h=5.3, width=22.0)
     for ax, (t, nm) in zip(axes, G1[1]):
         candle_cell(ax, data.get(t), t, nm, t in stale)
     stems.append(save(fig, f"{stamp}_1_global"))
 
-    fig, axes = figure(len(G2[1]), 2, G2[0], data_date, cell_h=3.8)
-    x0 = 0.55
+    fig, axes = figure(len(G2[1]), 5, G2[0], data_date, cell_h=4.5, width=27.0)
+    x0 = 0.4
     for k, col in CAT_COLOR.items():
         fig.text(x0, 1 - 1.0 / fig.get_figheight(), f"■ {k}", color=col, fontsize=14,
                  fontweight="bold", va="center")
-        x0 += 0.09
+        x0 += 0.045
     for ax, (t, nm, cat) in zip(axes, G2[1]):
         candle_cell(ax, data.get(t), t, nm, t in stale, tag=cat)
     stems.append(save(fig, f"{stamp}_2_sectors"))
 
-    fig, axes = figure(len(G3[1]), 2, G3[0], data_date)
+    fig, axes = figure(len(G3[1]), 5, G3[0], data_date, cell_h=6.2, width=27.0)
     for ax, (t, nm) in zip(axes, G3[1]):
         candle_cell(ax, data.get(t), t, nm, t in stale)
     stems.append(save(fig, f"{stamp}_3_hedges"))
 
-    fig, axes = figure(len(RATIOS), 2, "關鍵比值（約一年）", data_date, cell_h=4.6)
+    fig, axes = figure(len(RATIOS), 2, "關鍵比值（約一年）", data_date, cell_h=4.6, width=20.0)
     fig.texts[2].set_text("藍線＝比值 ‧ 紫線＝200日均線")
     for ax, (a, b, title, note) in zip(axes, RATIOS):
         ratio_cell(ax, a, b, title, note, data)
